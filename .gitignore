@@ -1,0 +1,8 @@
+circulaires\2018-106.pdf
+circulaires\2019-96 (1).pdf
+
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
