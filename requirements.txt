@@ -1,0 +1,11 @@
+flask
+streamlit
+langchain
+langchain-community
+faiss-cpu
+pypdf
+sentence-transformers
+pytesseract
+Pillow
+flask
+langchain-huggingface

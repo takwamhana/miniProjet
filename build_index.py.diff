@@ -1,0 +1,274 @@
+from pathlib import Path
+from langchain_community.vectorstores import FAISS
+from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_community.document_loaders import DirectoryLoader, TextLoader
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+=======
+import os
+from pathlib import Path
+from langchain_community.vectorstores import FAISS
+from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_community.document_loaders import DirectoryLoader, TextLoader
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain.schema import Document
+from pypdf import PdfReader
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def create_faiss_index():
+    """Crée un index FAISS à partir des documents"""
+    
+    print("🚀 Création de l'index FAISS...")
+    
+    # 1. Initialiser l'embedding
+    print("📝 Initialisation de l'embedding...")
+    embedding = HuggingFaceEmbeddings(
+        model_name="sentence-transformers/all-MiniLM-L6-v2"
+    )
+    
+    # 2. Charger les documents
+    print("📚 Chargement des documents...")
+    
+    # Chercher des documents dans différents dossiers
+    documents = []
+    document_paths = ["documents", "docs", "data", "circulaires"]
+    
+    for doc_path in document_paths:
+        if os.path.exists(doc_path):
+            print(f"   📁 Chargement depuis {doc_path}...")
+            try:
+                loader = DirectoryLoader(
+                    doc_path,
+                    glob="**/*.txt",
+                    loader_cls=TextLoader,
+                    loader_kwargs={"encoding": "utf-8"}
+                )
+                docs = loader.load()
+                documents.extend(docs)
+                print(f"   ✅ {len(docs)} documents chargés depuis {doc_path}")
+            except Exception as e:
+                print(f"   ⚠️ Erreur lors du chargement depuis {doc_path}: {e}")
+    
+    # Si aucun document trouvé, créer un exemple
+    if not documents:
+        print("⚠️  Aucun document trouvé. Création d'un exemple...")
+        from langchain.schema import Document
+        
+        # Créer des documents d'exemple
+        sample_docs = [
+            Document(
+                page_content="Ceci est un document d'exemple pour tester le chatbot. Il contient des informations sur l'entreprise.",
+                metadata={"source": "exemple1.txt"}
+            ),
+            Document(
+                page_content="Politique de congés : Les employés ont droit à 25 jours de congés payés par an.",
+                metadata={"source": "exemple2.txt"}
+            ),
+            Document(
+                page_content="Procédure de demande de matériel : Remplir le formulaire disponible sur l'intranet.",
+                metadata={"source": "exemple3.txt"}
+            )
+        ]
+        documents = sample_docs
+        print(f"   ✅ {len(documents)} documents d'exemple créés")
+    
+    # 3. Diviser les documents en chunks
+    print("✂️  Division des documents en chunks...")
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=1500,
+        chunk_overlap=300,
+        length_function=len,
+    )
+    
+    chunks = text_splitter.split_documents(documents)
+    for i, chunk in enumerate(chunks[:5]):
+     print(f"--- Chunk {i+1} ---\n{chunk.page_content[:500]}\n")
+
+    print(f"   ✅ {len(chunks)} chunks créés")
+    
+    # 4. Créer l'index FAISS
+    print("🔍 Création de l'index FAISS...")
+    try:
+        db = FAISS.from_documents(chunks, embedding)
+        print("   ✅ Index FAISS créé avec succès")
+    except Exception as e:
+        print(f"   ❌ Erreur lors de la création de l'index: {e}")
+        return False
+    
+    # 5. Sauvegarder l'index
+    print("💾 Sauvegarde de l'index...")
+    try:
+        db.save_local("faiss_index")
+        print("   ✅ Index sauvegardé dans faiss_index/")
+    except Exception as e:
+        print(f"   ❌ Erreur lors de la sauvegarde: {e}")
+        return False
+    
+    # 6. Vérifier la création
+    print("🔍 Vérification de la création...")
+    if os.path.exists("faiss_index/index.faiss") and os.path.exists("faiss_index/index.pkl"):
+        index_size = os.path.getsize("faiss_index/index.faiss")
+        pkl_size = os.path.getsize("faiss_index/index.pkl")
+        print(f"   ✅ index.faiss créé (taille: {index_size} bytes)")
+        print(f"   ✅ index.pkl créé (taille: {pkl_size} bytes)")
+        
+        # Test de chargement
+        try:
+            test_db = FAISS.load_local("faiss_index", embedding, allow_dangerous_deserialization=True)
+            print("   ✅ Test de chargement réussi")
+            
+            # Test de recherche
+            results = test_db.similarity_search("test", k=1)
+            print(f"   ✅ Test de recherche réussi ({len(results)} résultats)")
+            
+        except Exception as e:
+            print(f"   ❌ Erreur lors du test: {e}")
+            return False
+    else:
+        print("   ❌ Fichiers d'index non trouvés après création")
+        return False
+    
+    print("\n🎉 Index FAISS créé avec succès !")
+    print("💡 Vous pouvez maintenant lancer votre chatbot avec:")
+    print("   streamlit run streamlit_chatbot.py")
+    
+    return True
+=======
+def load_pdfs_from_folder(folder_path):
+    """Charge les fichiers PDF et extrait le texte"""
+    documents = []
+    if os.path.exists(folder_path):
+        for filename in os.listdir(folder_path):
+            if filename.lower().endswith(".pdf"):
+                file_path = os.path.join(folder_path, filename)
+                try:
+                    reader = PdfReader(file_path)
+                    text = ""
+                    for page in reader.pages:
+                        text += page.extract_text() + "\n"
+                    documents.append(Document(page_content=text, metadata={"source": filename}))
+                    print(f"   ✅ PDF chargé: {filename}")
+                except Exception as e:
+                    print(f"   ⚠️ Erreur lors du chargement du PDF {filename}: {e}")
+    return documents
+
+def create_faiss_index():
+    """Crée un index FAISS à partir des documents"""
+    
+    print("🚀 Création de l'index FAISS...")
+    
+    # 1. Initialiser l'embedding
+    print("📝 Initialisation de l'embedding...")
+    embedding = HuggingFaceEmbeddings(
+        model_name="sentence-transformers/all-MiniLM-L6-v2"
+    )
+    
+    # 2. Charger les documents
+    print("📚 Chargement des documents...")
+    
+    # Chercher des documents dans différents dossiers
+    documents = []
+    document_paths = ["documents", "docs", "data", "circulaires"]
+    
+    for doc_path in document_paths:
+        if os.path.exists(doc_path):
+            print(f"   📁 Chargement depuis {doc_path}...")
+            # Charger les fichiers texte
+            try:
+                loader = DirectoryLoader(
+                    doc_path,
+                    glob="**/*.txt",
+                    loader_cls=TextLoader,
+                    loader_kwargs={"encoding": "utf-8"}
+                )
+                docs = loader.load()
+                documents.extend(docs)
+                print(f"   ✅ {len(docs)} documents texte chargés depuis {doc_path}")
+            except Exception as e:
+                print(f"   ⚠️ Erreur lors du chargement des fichiers texte depuis {doc_path}: {e}")
+            # Charger les fichiers PDF
+            pdf_docs = load_pdfs_from_folder(doc_path)
+            documents.extend(pdf_docs)
+    
+    # Si aucun document trouvé, créer un exemple
+    if not documents:
+        print("⚠️  Aucun document trouvé. Création d'un exemple...")
+        
+        # Créer des documents d'exemple
+        sample_docs = [
+            Document(
+                page_content="Ceci est un document d'exemple pour tester le chatbot. Il contient des informations sur l'entreprise.",
+                metadata={"source": "exemple1.txt"}
+            ),
+            Document(
+                page_content="Politique de congés : Les employés ont droit à 25 jours de congés payés par an.",
+                metadata={"source": "exemple2.txt"}
+            ),
+            Document(
+                page_content="Procédure de demande de matériel : Remplir le formulaire disponible sur l'intranet.",
+                metadata={"source": "exemple3.txt"}
+            )
+        ]
+        documents = sample_docs
+        print(f"   ✅ {len(documents)} documents d'exemple créés")
+    
+    # 3. Diviser les documents en chunks
+    print("✂️  Division des documents en chunks...")
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=1500,
+        chunk_overlap=300,
+        length_function=len,
+    )
+    
+    chunks = text_splitter.split_documents(documents)
+    for i, chunk in enumerate(chunks[:5]):
+     print(f"--- Chunk {i+1} ---\n{chunk.page_content[:500]}\n")
+
+    print(f"   ✅ {len(chunks)} chunks créés")
+    
+    # 4. Créer l'index FAISS
+    print("🔍 Création de l'index FAISS...")
+    try:
+        db = FAISS.from_documents(chunks, embedding)
+        print("   ✅ Index FAISS créé avec succès")
+    except Exception as e:
+        print(f"   ❌ Erreur lors de la création de l'index: {e}")
+        return False
+    
+    # 5. Sauvegarder l'index
+    print("💾 Sauvegarde de l'index...")
+    try:
+        db.save_local("faiss_index")
+        print("   ✅ Index sauvegardé dans faiss_index/")
+    except Exception as e:
+        print(f"   ❌ Erreur lors de la sauvegarde: {e}")
+        return False
+    
+    # 6. Vérifier la création
+    print("🔍 Vérification de la création...")
+    if os.path.exists("faiss_index/index.faiss") and os.path.exists("faiss_index/index.pkl"):
+        index_size = os.path.getsize("faiss_index/index.faiss")
+        pkl_size = os.path.getsize("faiss_index/index.pkl")
+        print(f"   ✅ index.faiss créé (taille: {index_size} bytes)")
+        print(f"   ✅ index.pkl créé (taille: {pkl_size} bytes)")
+        
+        # Test de chargement
+        try:
+            test_db = FAISS.load_local("faiss_index", embedding, allow_dangerous_deserialization=True)
+            print("   ✅ Test de chargement réussi")
+            
+            # Test de recherche
+            results = test_db.similarity_search("test", k=1)
+            print(f"   ✅ Test de recherche réussi ({len(results)} résultats)")
+            
+        except Exception as e:
+            print(f"   ❌ Erreur lors du test: {e}")
+            return False
+    else:
+        print("   ❌ Fichiers d'index non trouvés après création")
+        return False
+    
+    print("\n🎉 Index FAISS créé avec succès !")
+    print("💡 Vous pouvez maintenant lancer votre chatbot avec:")
+    print("   streamlit run streamlit_chatbot.py")
+    
+    return True

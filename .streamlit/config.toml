@@ -1,0 +1,6 @@
+[theme]
+primaryColor = "#007853"          # Vert BNA foncé
+backgroundColor = "#FFFFFF"       # Blanc
+secondaryBackgroundColor = "#F2F7F2"  # Vert clair
+textColor = "#1A1A1A"             # Texte noir/gris foncé
+font = "sans serif"
